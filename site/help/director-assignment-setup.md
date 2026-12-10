@@ -2,7 +2,7 @@
 
 On **Assignments** in the top navigation, select **+ New assignment** or open one that is already saved. Under the title, kind and points the form shows **How cadets do this work**. The choices depend on the kind of assignment. The ⓘ beside the heading explains each one.
 
-### Preflights and case studies
+### Preflights
 
 Pick one of four cards:
 
@@ -13,7 +13,7 @@ Pick one of four cards:
 
 ### Every other kind of assignment
 
-Pick one of three cards:
+This includes case studies and group projects. Pick one of three cards:
 
 - **In class.** Done in person. Staff type in the scores.
 - **Auto-graded questions.** Cadets answer on the site and it is marked for them. Only homework offers this. On any other kind the card is grayed out, and hovering over it says why. When you save a new assignment set up this way, the Questions page opens straight away so you can add the questions. To come back later, edit the assignment and select the large **Open the questions page** button under the cards.
@@ -38,6 +38,14 @@ When the card is **Interactive tutor** or **Both**, a box says **Drop the tutor 
 To type the details yourself, open **Enter the details by hand**. Enter the **Tutor id** (lowercase letters, numbers and hyphens) and, when you have it, the **Tutor link**. The id cannot be changed once a link is saved. To use a different tutor, select **Replace this tutor…**.
 
 Add the questions before you publish. The page does not let you publish an assignment that has none.
+
+## Fill the due dates from the academy calendar
+
+Next to **Due date** is **Due before lesson**. Type a lesson number and select **Fill dates**. The page fills each track's date from the academy calendar: the M-day sections are due the night before that lesson's M-day, and the T-day sections the night before its T-day. The time is the deadline time in **More options** (23:59 unless you change it). A line under the field says which dates it filled.
+
+Check the number. It is the academy's lesson number (M14, T14), which is not always your course's own lesson number. Every date can still be changed by hand, and nothing is saved until you select **Save assignment**.
+
+The page does not fill a lesson the calendar does not have, such as a cancelled one, and says so. It fills only M-day and T-day sections. A section that meets on another day keeps an empty date: enter it by hand before you save. A section that has a date of its own under **More options** keeps that date, and the line under the field says so. Clear it there to use the filled date. If the term's calendar days are not loaded yet, the field is grayed out and says so. A site administrator loads them for the term.
 
 ## Write an expression question
 
@@ -78,13 +86,146 @@ A Greek letter and its Latin spelling, such as theta, count as one name. Listing
 
 ### Many expression questions from a file
 
-Select **Upload a problem file** and use a CSV file. For an expression row, set the `type` column to `expression` and fill these columns:
+Use **Upload a problem file**, with `type` set to `expression`. Fill `expression`, `variables` (separated by `|`) and, if needed, `signed_variables`. The dry run shows how each expression is read. See **Add many questions from a CSV** below for every column.
 
-- `expression`: the expected expression.
-- `variables`: the names an answer may use, separated by `|`.
-- `signed_variables`: optional, the ones also tried at negative values.
+## Add an image or an equation to a question
 
-A formula cannot start with `=`, `+`, `-` or `@`. Write `0-x` or `(-x)*y` instead. Select **Check the file (dry run)** first. It shows how each expression is read, and it saves nothing. If any row is wrong, nothing is saved.
+This is for a question answered on the site, such as one on a homework or a preflight.
+
+### An image
+
+1. On the Questions page, open the question.
+2. Under **Image (optional)**, select a file. It must be an image of 5 MB or less. The page uploads it at once and shows it.
+3. Select **Save question**.
+
+You can also type an address in place of a file. It must start with `https://` and be on a Supabase address (`….supabase.co`) or on this site (`dfpm-physics.github.io`). Another address would show a broken image, so it is refused. Select **Remove the image** to take it off.
+
+The file goes in the site's public image store. Anyone with its address can see it, so do not put a cadet's name or work in an image.
+
+### An equation
+
+Write an equation in the question or in a choice with LaTeX. LaTeX is a short way to type mathematics, such as `\frac{1}{2}mv^2` for one half m v squared. The cadet sees the typeset equation.
+
+- In the line of text: put it between `\(` and `\)`, or between two `$` signs. For example `\(v = \frac{d}{t}\)` or `$F = ma$`.
+- To show it on a line of its own, put it between `\[` and `\]`, or between `$$` and `$$`.
+- A dollar sign: write `\$`. For example `It costs \$5.`. A `$` followed by a space, or money such as `$5 and $10`, also stays as written.
+- If an equation cannot be read, the cadet sees what you typed, in red. Nothing else changes.
+
+Links and images written in LaTeX are not shown. Check the question with **Preview as a student** before you publish.
+
+## Add many questions from a CSV
+
+A CSV file is a spreadsheet saved as plain text, with a comma between the columns. Use one to add many questions to an assignment at once. This works on an assignment whose questions are answered on the site, such as one set up as **Auto-graded questions**.
+
+1. On **Assignments**, edit the assignment and select **Open the questions page**. The **Questions** button on the assignment's row opens the same page. When you save a new assignment of this kind, the page opens by itself.
+2. On the Questions page, select **Upload a problem file** or **Import from CSV**. The next part says which.
+3. Select a file, or paste its text into the box.
+4. Select **Check the file (dry run)**. The page lists every row and what is wrong with it. It saves nothing.
+5. When every row is good, select **Save these questions** (or **Write these questions**). If any row is wrong, nothing is saved. Correct the file and check it again.
+
+Both tools only add questions. They never change or remove a question that is already there. The questions of a published assignment cannot be changed.
+
+### Which tool to use
+
+Use **Upload a problem file** for number, choice, select and expression questions. It is the stricter tool, and it records whether a person or an AI model wrote the answers.
+
+Use **Import from CSV** only when you need a prose question. A prose question is one a person marks. The problem file cannot make one. Import from CSV records every answer as written by a person, so do not use it for answers an AI model wrote.
+
+| | Upload a problem file | Import from CSV |
+|---|---|---|
+| Question types | number, choice, select, expression | the same, and prose |
+| Column names | only its own names, in capitals or small letters | a few other names are also read, such as `question` for `prompt` |
+| Who wrote the answers | the `written_by` column, or the page asks | always recorded as a person |
+| Instructions for your own AI model | yes, under **Instructions to give your own AI model** | no |
+| Example file | **Download an example file** | **Download the example** |
+
+### Columns of a problem file
+
+The first row names the columns. You need only the columns you use. `type`, `question` and `points` are required.
+
+- `question_id`: a short name, such as `accel1`. Letters, digits, dot, dash and underscore. Leave it empty to get the next free name, such as `q4`.
+- `type`: `number`, `choice` (one right answer), `select` (several right answers) or `expression` (the answer is a formula).
+- `question`: the text the cadet reads. Every cadet gets the same numbers, so put the numbers in this text.
+- `points`: 0 to 9999.99, with two decimals at most.
+- `choices` (choice and select): the choices, separated by `|`. They get the letters a, b, c, and so on. Two to ten choices.
+- `correct` (choice and select): the letters of the right choices, separated by `|`. For example `b` or `a|c`.
+- `answer` (number): the correct value, as a plain number such as `9.8`, `-3`, `1e3` or `0`.
+- `tolerance_percent` (number): how far from the answer, in percent, is still right. `2` means 2 percent.
+- `tolerance_absolute` (number): how far from the answer, in the answer's own units, is still right. Required when the answer is 0.
+- `unit`, `unit_aliases` (number): the unit, and other ways to write it, separated by `|`.
+- `unit_rule` (number): `ignore`, `warn` or `require`. Empty means `ignore`.
+- `sig_figs`, `sig_fig_rule` (number): how many significant figures, and `ignore`, `warn` or `require`.
+- `unit_hint` (number): a unit shown to the cadet beside the answer box.
+- `expression`, `variables`, `signed_variables` (expression): see **Write an expression question** above.
+- `variant`: leave it empty. It is kept for a later version that gives each cadet different numbers.
+- `written_by`: `human` or `ai`, who wrote the answers. If the file has no such column, the page asks.
+- `image`: an image for the question. Write an allowed address (see **An image** above), or the name of an image file, such as `ramp.png`. Then select that file under **Image files** in the same window. Each file is uploaded only when the questions are saved. Leave the cell empty for no image.
+
+An example. Each row is one question:
+
+```csv
+question_id,type,question,points,choices,correct,answer,tolerance_percent,tolerance_absolute,unit,expression,variables,written_by
+vec,choice,Which of these is a vector quantity?,1,Speed|Velocity|Distance|Time,b,,,,,,,human
+forces,select,Select every force that acts on a book at rest on a table.,2,Weight|Normal force|Friction|Thrust,a|b,,,,,,,human
+accel,number,"A 2.0 kg cart is pushed by a net force of 6.0 N. What is its acceleration in m/s^2?",2,,,3,2,,m/s^2,,,human
+net,number,"A crate slides at constant velocity. What is the net force on it, in newtons?",1,,,0,,0.01,N,,,human
+energy,expression,A cart of mass m moves at speed v. Write its kinetic energy.,2,,,,,,,m*v^2/2,m|v,human
+```
+
+### Columns of an Import from CSV file
+
+`format`, `prompt` and `points` are required.
+
+- `qid`: the question's name. Leave it empty to get the next free name.
+- `format`: `multiple_choice`, `multiple_select`, `numeric`, `symbolic` or `prose`.
+- `prompt`: the text the cadet reads.
+- `points`: 0 to 9999.99, with two decimals at most.
+- `choices`: the choices, separated by `|`. They get the letters a, b, c, and so on.
+- `correct`: the right choices, by letter or by their exact text, separated by `|`.
+- `value`, `tol_abs`, `tol_pct`, `sig_figs`, `sig_fig_mode`, `unit`, `unit_aliases`, `unit_mode`, `unit_hint`: the same as the number columns of a problem file.
+- `expression`, `variables`, `signed_variables`: the same as in a problem file.
+- `reference`: for a prose question only. Text that tells the person who marks it what a good answer says.
+- `figure_url`: an image for the question, the same as `image` in a problem file. The names `image`, `figure` and `picture` are also read.
+
+A prose question is refused on an auto-checked assignment, because a machine never marks prose. An example:
+
+```csv
+qid,format,prompt,points,choices,correct,value,tol_pct,unit,reference
+vec,multiple_choice,Which quantity is a vector?,1,Speed|Velocity|Distance|Time,Velocity,,,,
+accel,numeric,"A 2.0 kg block is pushed by a net force of 6.0 N. What is its acceleration in m/s^2?",2,,,3.0,2,m/s^2,
+why,prose,Explain in one sentence why the block speeds up.,2,,,,,,"A net force acts on it, so it accelerates."
+```
+
+### Images and equations in a file
+
+The question and choice cells may hold LaTeX, the same as on the Questions page. A cell that holds a comma needs quotes around it.
+
+The dry run checks every image. It refuses an address that is not allowed, a file name you did not select, a file that is not an image, and a file larger than 5 MB. The dry run shows each image's file name in its **Image** column. If a file cannot be uploaded, nothing is saved.
+
+### Why a file is refused
+
+If one row is wrong, the whole file is refused and nothing is saved. The dry run lists every wrong row at once, with the reason. Both tools refuse:
+
+- a column name they do not know, a column named twice, or a missing required column. A name is never guessed.
+- more than 500 questions, or more than 400,000 characters. Split the file.
+- a file that is not saved as UTF-8. In Excel select **File**, **Save As**, then **CSV UTF-8 (Comma delimited)**.
+- a row with more cells than the header. A cell that holds a comma needs quotes around it.
+- a question name that is already used on this assignment, even by a retired question, or used twice in the file.
+- a number that is not plain: no comma, no unit, no words, no fraction.
+- points with more than two decimals.
+- a correct value of 0 with no absolute tolerance, because a percentage of 0 is 0.
+- a choice question with fewer than two choices, or a one-answer choice question with more than one right answer.
+
+A problem file is also refused for:
+
+- an Excel workbook (.xlsx). Save it as CSV first.
+- columns separated by semicolons. Some spreadsheets do this in countries that write decimals with a comma.
+- any cell that starts with `=` or `@`, or with `+` or `-` and is not a plain number. A spreadsheet runs such a cell as a formula. Write `0-x` or `(-x)*y` instead.
+- a value in `variant`.
+- every choice marked right on a select question.
+- an answer the answer checker cannot read back.
+
+A number question with no tolerance is not refused. Then only the exact answer is marked right. Upload a problem file warns you about this in the dry run. Import from CSV does not warn.
 
 ### Check answers an AI model wrote
 

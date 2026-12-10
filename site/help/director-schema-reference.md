@@ -307,6 +307,12 @@ Effort converts one way for every assignment: 3 or above earns **what the assign
 flat point either way. Correctness on the interactive path is still recorded, as a diagnostic that
 carries no credit.
 
+*The one exception* is a class with a **tutor grading rule** (**AI key** tab of Course admin, stored
+on `course_offering_settings`). There, a report that carries a `reading_effort` and an
+`interaction_effort` (0–5 each, sent by the server-held tutor pages) is graded in two parts: each
+part earns its points when its level reaches its floor, and nothing below it. Every other report, and
+every class with no rule, converts the one way above.
+
 *(Partial credit was half the assignment until 2026-07-30 — identical at 2 points, and 1.5 on the
 first 3-point assignment, which is a score no written student on the same lesson could receive.)*
 
@@ -416,7 +422,7 @@ An unlock must record who performed it. The database refuses an anonymous one.
 | `points_earned`, `points_possible` | The score, and the maximum |
 | `effort` | 0–5 rating. Present on a grade earned through the interactive path, empty on a written one — and its presence is what selects the effort conversion. **An instructor overriding the points on an interactive card clears it**, which is what hands ownership of `points_earned` to them: while it is set, the conversion recomputes the score on every write and no override can survive. The rating itself is not lost — it stays in `diagnostic`, where every chart already reads it from on the written path |
 | `question_scores` | Per-question score, status, and feedback. The written path's mechanism |
-| `diagnostic` | Understanding, misconceptions, and flags. **Never affects points.** Also holds the instructor's overrides of what the AI concluded — `effort_override` when publishing full credit lifts a capped effort, and `flag_overrides` when someone clears an integrity or follow-up flag as inapplicable. Both record what it was, who decided, and when; neither rewrites the AI's own reading. Since 2026-08-21 it also holds `instructor_note` (`{text, by, at}`) — the reason for a score on an interactive or no-submission card, which has no `question_scores` to carry feedback in. **This is the one key in this column a student can read**, projected on its own; the rest of the column is staff-only. `no_submission: true` marks a zero written for a cadet who handed in nothing — by the analysis run, or since 2026-09-29 by publishing, which also sets `source: 'publish'` inside the column. Nothing clears it, so it outlives a later re-grade; the Grade page decides whether such a zero is stale from who saved it and when, never from the flag alone |
+| `diagnostic` | Understanding, misconceptions, and flags. **Never affects points**, with one exception: in a class with a tutor grading rule, the `reading_effort` and `interaction_effort` of a server-held tutor report decide that grade's points. Also holds the instructor's overrides of what the AI concluded — `effort_override` when publishing full credit lifts a capped effort, and `flag_overrides` when someone clears an integrity or follow-up flag as inapplicable. Both record what it was, who decided, and when; neither rewrites the AI's own reading. Since 2026-08-21 it also holds `instructor_note` (`{text, by, at}`) — the reason for a score on an interactive or no-submission card, which has no `question_scores` to carry feedback in. **This is the one key in this column a student can read**, projected on its own; the rest of the column is staff-only. `no_submission: true` marks a zero written for a cadet who handed in nothing — by the analysis run, or since 2026-09-29 by publishing, which also sets `source: 'publish'` inside the column. Nothing clears it, so it outlives a later re-grade; the Grade page decides whether such a zero is stale from who saved it and when, never from the flag alone |
 | `source` | `instructor`, `ai_suggested`, `derived`, or `imported`. `derived` is a grade the database computed for itself, which today means an interactive lesson's effort grade |
 | `is_finalized` | Whether the student can see it |
 | `graded_by`, `graded_at` | Who wrote the score, and when — not who published it, which `grade_events` records. Empty on a `derived` grade — nobody did |
@@ -517,14 +523,11 @@ next.
 | `page`, `page_title` | Which page they were on when they wrote it |
 | `category` | The reaction: like, dislike, or other when none was given. (feature, add and remove are also permitted, held in reserve) |
 | `message` | What they wrote, up to 4000 characters |
-| `status` | The decision: new, proposed, accepted, applied, declined, or duplicate. *Proposed* and *applied* are set by the triage agent (below) |
+| `status` | The decision: new, accepted, declined, or duplicate |
 | `resolution_note` | Why it was decided that way — the field that answers "why was this declined?" months later |
 | `roadmap_ref` | The roadmap item an accepted request became, e.g. `P1.16`. Only an accepted entry may carry one |
 | `resolved_by`, `resolved_at` | Who made the decision and when. Cleared if the entry is put back to new |
-| `completed_at`, `completed_by` | When the accepted request was actually built, and who marked it so. Empty until then. Only an accepted or applied entry may be marked done, and withdrawing the acceptance clears it |
-| `triage`, `agent_note`, `agent_ref`, `agent_at` | The triage agent's work: whether it judged the request simple or significant, what it did or plans to do, the commit or branch holding the change, and when |
-| `director_instructions` | What the administrator told the agent when approving a proposal, or the reason when denying one |
-| `decided_by`, `decided_at` | Who approved or denied a proposal, and when |
+| `completed_at`, `completed_by` | When the accepted request was actually built, and who marked it so. Empty until then. Only an accepted entry may be marked done, and withdrawing the acceptance clears it |
 
 **Only a system administrator can read it back, or decide it.** Anyone signed in can send feedback,
 but the collected feedback is not a board that instructors or students browse — it can name pages and
@@ -582,9 +585,3 @@ reading the data, not only to the website.
 
 The repository's operating contract and project reference remain authoritative. If this page and
 those files ever disagree, they win and this page is the bug.
-
-**The triage agent.** An agent reads new feedback on the test site. A *simple* fix it applies at once, marks
-*applied*, and leaves for the administrator to close out. A *significant* change it only *proposes*: the plan
-appears on the Feedback page under **Awaiting you**, and the administrator approves it (with optional
-instructions for the agent) or denies it; the agent never works on a denied item. Every entry stays on the page
-in one of its groups: awaiting you, applied and awaiting closeout, new, in progress, completed, declined, duplicate.

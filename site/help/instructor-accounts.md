@@ -22,7 +22,8 @@ been provisioned yet — the **Auth** column reads `—` rather than `✓`, and 
 the same tab creates the logins.
 
 **This is a course-director action.** The underlying `reset-student-password` function would accept
-any staff member of the offering — it derives the password from a cadet ID you are already looking
+any staff member of the offering for a cadet of their own section (or of the whole course, for
+somebody assigned to the whole course) — it derives the password from a cadet ID you are already looking
 at, so it reveals nothing — but the only page carrying the button has always been director-only, so
 in practice an instructor asks their director. If that turns out to make lockouts last a day, the
 fix is to expose the Students tab read-only to instructors, not to hand out a password field.
@@ -52,7 +53,8 @@ the same predictable default, so until they change it, it is not really private.
 
 **Ask your course director**, who resets staff accounts from **Admin → Staff → Reset password**.
 It works exactly like the cadet one: it restores your default and nothing else, and PREP forces you
-to pick a new password before you can do anything.
+to pick a new password before you can do anything. A system administrator's password is reset only by
+another system administrator, so on a system administrator's row a director sees the button greyed out.
 
 **A staff default is your last name followed by `1234`** — `doe1234` for Jane Doe, lowercase. A
 hyphenated or two-part surname uses the first part only: Jane Smith-Jones gets `smith1234`.
@@ -73,17 +75,20 @@ role you choose below the list. Typing filters the list.
 **Prefer this to creating an account** whenever the person already has one — usually because they
 teach your other course. Grades, extensions and unlocks are attributed to the person, so a second
 login for the same colleague splits their history across two identities with no way to rejoin it.
-Somebody who has genuinely never used PREP is created on the **Create staff** page, reached from the
-**Create a new staff account** button in the same dialog (a system admin also finds it in the user
-menu, under *Courses and terms*). There you must choose the role explicitly (it has no default), and the
-account starts on the derived default password above. A director may create an Instructor or Director
-for an offering they direct; only a system admin may create a system admin. Instructors cannot create staff.
+Somebody who has genuinely never used PREP needs a login first, and **only a site administrator
+makes one** (since 4 December 2026). An administrator sees *Or create a new account* in the same
+form; it creates the login on the derived default password above. A director does not see that
+choice: ask a site administrator, then add the person from the list.
 
 Everyone added in one pass gets the **same role**. If one of them should be a director, add the
 group as instructors and change that one person's role in the Staff table afterwards — a role
 dropdown per row in a batch control is how somebody quietly becomes a director.
 
 Adding somebody grants them nothing in any other course or any other semester.
+
+**Removing** somebody (**Remove** on their row) takes them off this term of this course only; their
+login stays. You cannot remove yourself, and **Remove** will not take away the only director of a
+course: add another director first, or ask a site administrator.
 
 ## Importing a roster
 
@@ -121,7 +126,9 @@ Three things the upload does that are worth knowing:
 
 The export is the result of a registrar query, so it often covers more than the course you are
 importing. Each row's **Subject**, **Course Number** and **Term** are compared with this course's
-own, and a row that disagrees is held back rather than imported quietly.
+own, and a row that disagrees is held back rather than imported quietly. The Subject can be written
+short or in full: for `phys-356`, both `Phys` and `Physics` are this course's subject, so you do not
+need to change or delete that column. A different subject, such as `Chemistry`, is still held back.
 
 **A disagreement is a question, not a verdict.** The preview lists what it found — *Course Number
 "215S" — 57 rows* — with a tick box beside each. Tick the ones that belong here anyway and press
@@ -227,8 +234,8 @@ that appears in week three.
 **Which days a course meets.** A course meets on M and T by default, the split schedule. **Add a section** offers
 only the days the course meets. A section that already holds another day keeps it and is shown with it. When a roster
 file names a new section whose day is not one of the course's days, the preview adds one line saying so; the section is
-still created and the rows still import. A site administrator sets the days under **More options** when making a course
-on **Courses and terms**.
+still created and the rows still import. Whoever makes the course sets the days under **More options** on **Courses and
+terms**.
 
 *(Corrected 2026-07-28. These two screens used to point at each other: Section coverage said
 sections were created by a roster import, and the import refused any file naming a section that did
@@ -237,7 +244,13 @@ not exist — so a new course could not be set up at all. Both routes work now.)
 **Logins are created for you.** As of 2026-07-27 the import provisions every new cadet the moment it
 lands, and reports how many logins it made. **Provision accounts** is still on the tab and is still
 worth knowing: a cadet with no email address on file is *skipped*, not given a fabricated one, so
-after adding the missing address you use that button to finish the job.
+after adding the missing address you use that button to finish the job. While logins are being
+made, the button is replaced by *Creating logins…*, so a second run cannot start; it comes back when
+the run ends. Each cadet who did not get a login is listed under the button, with the cadet ID and
+the reason. A cadet whose email address already has a login (for example from an earlier run that
+stopped part way) is linked to that login and counted as *already had a login*; their password is
+not changed. A login that belongs to a staff member or to another cadet is never linked, and the
+list says so.
 
 **Move** and **Remove** on each row handle the rest of add/drop. Moving a cadet between sections
 carries their submissions and grades with them, because those hang off the enrollment rather than
