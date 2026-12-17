@@ -17,9 +17,8 @@ The sign-in page has a **Need help signing in?** note that says the same thing a
 has no mail server — so there is no "forgot password" link to click and no code to wait for.
 
 Your password can be put back to the default, the last six digits of your cadet ID, and you then
-choose a new one as soon as you sign in. The reset itself is done by your **course director**, so
-your instructor may need to pass the request along — worth knowing so you ask early rather than the
-morning something is due.
+choose a new one as soon as you sign in. Your instructor can do this for you, and so can your
+**course director**.
 
 Nobody can look up your current password or pick a new one for you — not an instructor, not the
 course director, not a system administrator.
@@ -35,6 +34,8 @@ as a fallback you may take yourself; see *When the interactive lesson is the ass
 **All classes** is the page you land on after you sign in. It lists the work due in every class you are in, soonest deadline first, and a card for each class. See [All classes](help.html?doc=all-classes).
 
 **Dashboard** is the short version of the same thing, for one class. It opens with your next assignment, its deadline and one button to open it, then a quiet row of counts, then what else is open, what is past due and what was recently graded.
+
+**New grades and feedback.** PREP does not send email. When an assignment is graded, or your instructor changes its score or feedback, the dashboard marks it **New** under *Recently graded*, with a count beside the heading. Open the assignment to read the grade and feedback, and the mark goes away. **Mark all as read** clears every mark at once. The marks are kept in this browser only, so on another computer or phone you see the grades of the last 7 days as new the first time.
 
 **Schedule** lists every assignment of the term with its date, including the ones that have not
 opened yet. An assignment that has not opened shows when its questions open, and has no link until
@@ -69,6 +70,14 @@ may occasionally see something further out.
 
 Answer every question and select **Submit**. You can reopen and change your answers until the
 deadline; after the deadline the form locks.
+
+The last box is the **documentation statement**: list all help you received (people, websites, AI
+tools, other sources) and say how you used it. If you had no help, write **None**. **Submit** does not
+work while that box is empty. The statement is worth no points. Your instructor reads it with your
+answers.
+
+Auto-graded homework has the same box under its last question. It saves itself as you type. An
+interactive lesson asks for your documentation inside the conversation, so it has no box.
 
 Preflights are due **the night before the lesson**, at **2359** (11:59 PM) — just before midnight,
 for both Physics 215 and Physics 110. The date and time on the assignment itself are the ones

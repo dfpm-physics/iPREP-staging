@@ -27,6 +27,10 @@ Past six assignments the boxes collapse back into one summary — *Grade assignm
 the Grade page with the assignment picker empty. Six named assignments is a worklist; sixteen is
 wallpaper.
 
+**Going on to the rollup.** Once an assignment is picked, **Open rollup →** beside the Section picker
+opens that assignment's rollup. If you picked one section, the rollup opens on that section. The
+button is disabled on a draft, because nobody can have submitted to it yet.
+
 **A box counts everything on that assignment still waiting on you** — work you have not graded and
 AI-suggested grades you have not finalized alike, since both are cleared the same way and in the
 same place. There is no separate "review the AI" box: a suggestion is not a grade until you say so,
@@ -204,7 +208,10 @@ assignment alone. A short line above the cards says how the roster splits, so th
 can be reconciled against the roster.
 
 **The written card** — the question rows described above. Shown to anyone who submitted written
-answers, and to everyone on a free-response-only lesson.
+answers, and to everyone on a free-response-only lesson. Its last row is the cadet's **documentation
+statement** (the help they received). That row has no toggle, adds nothing to the score and is not
+counted by the lamps; it stays on screen whichever lamps are lit. Work submitted before 2026-12-17
+has none. The student page shows the same statement under **Show work**.
 
 **The interactive card** — shown to a cadet whose grade comes from the lesson report. It carries no
 questions, because there are none to mark: the whole grade is one number. It shows the effort the
@@ -474,12 +481,13 @@ switch would mean two different things could set the same pill.
 One limit: the decision is recorded on the student's grade, so a student whose work has not been
 graded yet has nowhere to put it. The panel says so instead of offering a button that would fail.
 
-**There are two response panels, and they answer different questions.** *Student Reading
-Reflections* is what the class made of the reading — this is the one the AI picks showcase quotes
-from, marked **AI pick** and pinned at the top. *Student Free Responses* is what they wrote for the
-lesson's own physics question, with **the question and any figure printed above it** so you can see
-what they were answering. That second panel has no AI picks — nothing has argued for one — so it is
-a straight random sample, and it is absent entirely on an assignment with no written half.
+**There are two response panels, and they answer different questions.** Each one has **its question
+and any figure printed above it**, so you can see what the students were answering without looking it
+up. *Student Reading Reflections* is what the class made of the reading — this is the one the AI picks
+showcase quotes from, marked **AI pick** and pinned at the top. *Student Free Responses* is what they
+wrote for the lesson's own physics question. That second panel has no AI picks — nothing has argued for
+one — so it is a straight random sample, and it is absent entirely on an assignment with no written
+half.
 
 **Show all** on either panel switches from the sample to every response in the section, with any AI
 picks still at the top — useful when you are looking for a particular student rather than something

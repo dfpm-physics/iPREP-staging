@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js 'sha256-O1yQJpi2tk+FUEfwpxi0rUB9mwFk14n/BCfN/1plBv8=' 'sha256-oEBh5Tjn3Vx9tBssbUfPtiCNrYk647yQPkecjnZtOiQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://wkibeptktbnaddfynrwr.supabase.co https://dfpm-physics.github.io; connect-src 'self' https://wkibeptktbnaddfynrwr.supabase.co wss://wkibeptktbnaddfynrwr.supabase.co; font-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js 'sha256-9lz3lWVJu6NuWV8SRoDQkFn20ixyDDTptBm31fxxZK8=' 'sha256-O1yQJpi2tk+FUEfwpxi0rUB9mwFk14n/BCfN/1plBv8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://wkibeptktbnaddfynrwr.supabase.co https://dfpm-physics.github.io; connect-src 'self' https://wkibeptktbnaddfynrwr.supabase.co wss://wkibeptktbnaddfynrwr.supabase.co; font-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Grade · PREP</title>
   <script>(function(){try{var s=localStorage.getItem('cp.theme');var m=s||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');if(m==='dark')document.documentElement.setAttribute('data-theme','dark');}catch(e){}})();</script>
@@ -18,6 +18,8 @@
     <div class="toolbar">
       <div class="field grow"><label for="asgn">Assignment</label><select id="asgn"></select></div>
       <div class="field"><label for="section">Section</label><select id="section"></select></div>
+      <!-- The rollup is the other half of working an assignment. Filled by updateRollupLink(). -->
+      <div class="field" id="rollup-slot" hidden></div>
       <div class="field lamp-filter">
         <label id="lamp-label">Show answers</label>
         <div class="lamp-row" role="group" aria-labelledby="lamp-label" id="lamps">
@@ -104,7 +106,7 @@
     import { esc, lastFirst, fmtDate, fmtDateTime, runPage, wireModalDismiss } from '../js/util.js';
     // Questions now live in the written activity's content, not on the assignment row.
     import { questionsOf, submissionLateness, lateBy, actionableSections,
-             cardKindFor, effortSignal } from '../js/schema.js';
+             cardKindFor, effortSignal, documentationOf } from '../js/schema.js';
     // The 3-state control lives in its own module because student.html grades too now — see its
     // header on why one copy matters more than the eight lines it saves. The points control beside
     // it is the same idea for a card that has no questions to chip.
@@ -133,7 +135,7 @@
     // Cadets whose saved grade is a zero written before they handed in (G.staleZeroIds).
     let staleIds = new Set();
     let maxTotal = 0, extSid = null;
-    let cachedMy = [], cachedAll = [];
+    let cachedMy = [], cachedAll = [], asgnList = [];
     // ?a=<assignment offering uuid> — how the dashboard's per-lesson due-out boxes and the
     // gradebook land you on the lesson they were counting, instead of on an empty picker.
     // Consumed once, on the first populate(), then forgotten so a course switch does not re-apply it.
@@ -171,7 +173,7 @@
         G.mySectionIds(ctx),
         ctx.isDirectorForCurrent() ? G.allSectionIds(ctx) : Promise.resolve([]),
       ]);
-      cachedMy = my; cachedAll = all;
+      cachedMy = my; cachedAll = all; asgnList = asgns;
 
       // A ?a= deep link wins over the retained pick, once. It is dropped if it names an
       // assignment this offering does not hold — a link built for phys-215 opened after a course
@@ -196,6 +198,7 @@
       if (reset) {
         container().innerHTML = `<div class="muted">Select an assignment to begin grading.</div>`;
         document.getElementById('grade-actions').style.display = 'none';
+        updateRollupLink();
         renderQueue();
       }
       else if (asgnSel().value) loadView();
@@ -236,6 +239,7 @@
       const asgnId = asgnSel().value;
       const actions = document.getElementById('grade-actions');
       lastPick = { asgn: asgnId, sec: secSel().value };
+      updateRollupLink();
       if (!asgnId) {
         container().innerHTML = `<div class="muted">Select an assignment to begin grading.</div>`;
         actions.style.display = 'none';
@@ -312,6 +316,27 @@
       renderQueue();
     }
 
+    /* The route from here to this assignment's rollup, which otherwise meant going back through the
+       dashboard or the Assignments page. `?i=` is the offering id, the same value this picker holds.
+       One picked section carries across. "All sections" does not, because report.html has no URL
+       value for it, so that reader lands on its usual default scope.
+       A draft gets the disabled button lessons.html gives it: an instructor's rollup list omits
+       unpublished offerings, and report.html answers a miss by redirecting to the dashboard. An
+       unsaved-work prompt is not needed here, because the page's beforeunload guard covers a link. */
+    function updateRollupLink() {
+      const slot = document.getElementById('rollup-slot');
+      const a = asgnList.find(x => x.id === asgnSel().value);
+      slot.hidden = !a;
+      if (!a) { slot.innerHTML = ''; return; }
+      const sec = secSel().value;
+      const section = sec && sec !== '__all__' ? `&section=${encodeURIComponent(sec)}` : '';
+      slot.innerHTML = a.is_published
+        ? `<a class="btn btn-secondary" href="report.html?i=${esc(encodeURIComponent(a.id))}${esc(section)}"
+              title="Open the readiness rollup for this assignment">Open rollup →</a>`
+        : `<button class="btn btn-secondary" disabled
+              title="This assignment is still a draft — no one can have submitted to it yet, so there is nothing to roll up.">Open rollup →</button>`;
+    }
+
     const isZeroPointQuestion = q => Number(q?.points) === 0;
 
     /** The pending total for one card, or null when nothing has been graded at all. */
@@ -358,6 +383,17 @@
       return `<div class="muted" style="font-size:0.85em;margin-bottom:12px">
         ${esc(parts.join(' · '))}. An interactive lesson is graded automatically from its report on
         submission; the toggle on those cards overrides that score.</div>`;
+    }
+
+    /* The documentation statement (schema.js, DOCUMENTATION_KEY): what help the cadet says they had. Shown to staff
+       on the card, with the cadet's name, because it is an integrity statement about this cadet and not a class
+       diagnostic (unlike Q1, CORE.md section 2). Worth nothing and has no control: the grader and the totals never see it. */
+    function documentationRow(answers) {
+      const d = documentationOf(answers);
+      return `<div class="grade-q" data-doc>
+        <div class="gq-head"><span class="gq-label">Documentation statement · not graded</span></div>
+        <div class="grade-answer ${d ? '' : 'empty'}">${d ? esc(d) : 'No documentation statement.'}</div>
+      </div>`;
     }
 
     function render(students) {
@@ -478,7 +514,7 @@
             ${headExtras}
             <span class="gc-total" id="tot-${sid}">${esc(totalText(total))}</span>
           </div>
-          <div class="gc-body">${staleNote(sid, finalized)}${rows}</div>
+          <div class="gc-body">${staleNote(sid, finalized)}${rows}${documentationRow(responseMap[sid])}</div>
         </div>`;
       }).join('');
       applyFilters();
@@ -642,7 +678,9 @@
         // `[data-effort]` is excluded because the lamps count ANSWERS, and a non-written card has
         // none. Folding it into the tallies would make "No credit — 4 answers" describe three
         // answers and a cadet. The card still honours the lamps, via `data-card-filter` below.
-        const rows = card.querySelectorAll('.grade-q:not([data-effort])');
+        // `[data-doc]` (the documentation statement) is excluded too: it is not an answer and has no status, and counting
+        // it would keep every card on screen under "Flagged only".
+        const rows = card.querySelectorAll('.grade-q:not([data-effort]):not([data-doc])');
         if (rows.length) anyRows = true;
         let shown = 0;
         rows.forEach(row => {
